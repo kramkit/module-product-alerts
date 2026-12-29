@@ -1,0 +1,84 @@
+type Query {
+    kramkitAlertPreview(product_id: Int!, selection: String): KramkitAlertPreview
+        @resolver(class: "KramKit\\ProductAlerts\\Model\\GraphQl\\Preview")
+        @cache(cacheable: false)
+        @doc(description: "Review the exact selection and its current price basis before requesting an alert.")
+
+    kramkitProductAlerts(pageSize: Int = 10, currentPage: Int = 1): KramkitProductAlertPage!
+        @resolver(class: "KramKit\\ProductAlerts\\Model\\Resolver\\Alerts")
+        @cache(cacheable: false)
+        @doc(description: "List the authenticated customer's alerts in the selected store view.")
+}
+
+type Mutation {
+    requestKramkitAlert(
+        product_id: Int!
+        selection: String
+        review: String!
+        kind: String!
+        threshold: String
+        email: String
+        consent: Boolean!
+        remind: Boolean
+    ): Boolean!
+        @resolver(class: "KramKit\\ProductAlerts\\Model\\GraphQl\\Request")
+        @doc(description: "Request an alert for an exact, reviewed selection and send email confirmation.")
+
+    updateKramkitProductAlert(input: KramkitProductAlertUpdateInput!): KramkitProductAlert!
+        @resolver(class: "KramKit\\ProductAlerts\\Model\\Resolver\\Update")
+        @doc(description: "Pause, resume, edit or set the reminder preference on the authenticated customer's alert.")
+
+    cancelKramkitProductAlert(id: ID!, revision: Int!): Boolean!
+        @resolver(class: "KramKit\\ProductAlerts\\Model\\Resolver\\Cancel")
+        @doc(description: "Remove the authenticated customer's alert.")
+}
+
+type KramkitAlertPreview {
+    label: String!
+    price: String
+    currency: String!
+    salable: Boolean!
+    review: String!
+    stock_enabled: Boolean!
+    price_enabled: Boolean!
+}
+
+type KramkitProductAlertPage {
+    items: [KramkitProductAlert!]!
+    total_count: Int!
+    page_info: SearchResultPageInfo!
+}
+
+type KramkitProductAlert {
+    id: ID!
+    revision: Int!
+    label: String!
+    kind: String!
+    threshold: String
+    condition: String!
+    status: String!
+    remind: Boolean!
+    reminded: Boolean!
+    expires_at: String! @doc(description: "Expiration time in ISO 8601 UTC.")
+    edit_review: String @doc(description: "Current review digest for an edit, when editing is available.")
+    edit_kinds: [String!]! @doc(description: "Conditions available for this exact selection.")
+    comparison_price: String
+    currency: String
+}
+
+input KramkitProductAlertUpdateInput {
+    id: ID!
+    revision: Int!
+    action: KramkitProductAlertAction!
+    kind: String
+    threshold: String
+    review: String
+    remind: Boolean
+}
+
+enum KramkitProductAlertAction {
+    PAUSE
+    RESUME
+    EDIT
+    REMINDER
+}

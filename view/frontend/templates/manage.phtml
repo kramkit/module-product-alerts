@@ -1,0 +1,56 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$alert = $block->getData('alert');
+$title = match ($alert['action']) {
+    'confirm' => __('Confirm product alert'),
+    'cancel' => __('Remove product alert'),
+    default => __('Manage product alert'),
+};
+?>
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><?= $escaper->escapeHtml($title) ?></title>
+    <link rel="stylesheet"
+          href="<?= $escaper->escapeUrl($block->getViewFileUrl('KramKit_ProductAlerts::css/alerts.css')) ?>">
+</head>
+<body class="kk-alert-page">
+<main class="kk-alert-panel">
+    <h1><?= $escaper->escapeHtml($title) ?></h1>
+    <?php if ($alert['message']): ?>
+        <p role="status"><?= $escaper->escapeHtml($alert['message']) ?></p>
+    <?php endif; ?>
+    <?php if ($alert['error']): ?>
+        <p role="alert"><?= $escaper->escapeHtml($alert['error']) ?></p>
+    <?php endif; ?>
+    <?php if ($alert['legacy_form']): ?>
+        <p><?= $escaper->escapeHtml($alert['action'] === 'confirm'
+            ? __('Confirm to receive one email when your selection meets the condition. This alert expires in 90 days.')
+            : __('Remove this request and stop any future notification for this alert.')) ?></p>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('productalerts/alert/manage', [
+            '_nosid' => true, '_scope_to_url' => true,
+        ])) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($alert['key']) ?>">
+            <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($alert['token']) ?>">
+            <input type="hidden" name="action" value="<?= $escaper->escapeHtmlAttr($alert['action']) ?>">
+            <button type="submit" class="kk-alert-button"><?= $escaper->escapeHtml($title) ?></button>
+        </form>
+        <?php if ($alert['manage_url']): ?>
+            <p><a href="<?= $escaper->escapeUrl($alert['manage_url']) ?>">
+                <?= $escaper->escapeHtml(__('Open alert preferences')) ?>
+            </a></p>
+        <?php endif; ?>
+    <?php elseif ($alert['details'] !== null): ?>
+        <h2><?= $escaper->escapeHtml($alert['details']['label']) ?></h2>
+        <?= /* @noEscape */ $alert['actions_html'] ?>
+    <?php elseif (!$alert['message'] && !$alert['error']): ?>
+        <p><?= $escaper->escapeHtml(__('This link has expired or is no longer available.')) ?></p>
+    <?php endif; ?>
+    <p><a href="<?= $escaper->escapeUrl($block->getBaseUrl()) ?>">
+        <?= $escaper->escapeHtml(__('Return to the store')) ?></a></p>
+</main>
+</body>
+</html>

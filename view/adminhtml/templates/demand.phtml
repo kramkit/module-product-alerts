@@ -1,0 +1,150 @@
+<?php
+/** @var \KramKit\ProductAlerts\Block\Adminhtml\Demand $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$report = $block->report();
+$filters = $report['filters'];
+$states = $block->states();
+$kinds = $block->kinds();
+$reasons = $block->reasons();
+$choices = [
+    'website_id' => [__('Website'), [0 => __('All websites')] + array_map(
+        static fn($website) => $website->getName(),
+        $report['websites']
+    )],
+    'store_id' => [__('Store view'), [0 => __('All store views')] + array_map(
+        static fn($store) => $store->getName(),
+        $report['stores']
+    )],
+    'kind' => [__('Condition'), ['' => __('All conditions')] + $kinds],
+    'reason' => [__('Last decision'), ['' => __('All decisions')] + $reasons],
+    'status' => [__('Show request groups'), $states],
+];
+$fields = [
+    'product_id' => [__('Product ID'), 'number', '1', '4294967295'],
+    'sku' => [__('Exact product SKU'), 'text', '', ''],
+    'variant_sku' => [__('Exact variant or component SKU'), 'text', '', ''],
+    'from' => [__('Requested from (UTC)'), 'date', '', ''],
+    'to' => [__('Requested through (UTC)'), 'date', '', ''],
+    'age_min' => [__('Minimum confirmed age in days'), 'number', '0', '36500'],
+    'age_max' => [__('Maximum confirmed age in days'), 'number', '0', '36500'],
+];
+?>
+<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>">
+    <fieldset class="admin__fieldset">
+        <?php foreach ($choices as $name => [$label, $values]): ?>
+            <div class="admin__field">
+                <label class="admin__field-label" for="alert-<?= $escaper->escapeHtmlAttr($name) ?>">
+                    <span><?= $escaper->escapeHtml($label) ?></span>
+                </label>
+                <div class="admin__field-control">
+                    <select name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                            id="alert-<?= $escaper->escapeHtmlAttr($name) ?>" class="admin__control-select">
+                        <?php foreach ($values as $value => $title): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr((string)$value) ?>"
+                                <?= (string)($filters[$name] ?? ($value === 0 ? 0 : '')) === (string)$value
+                                    ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($title) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        <?php foreach ($fields as $name => [$label, $type, $min, $max]): ?>
+            <div class="admin__field">
+                <label class="admin__field-label" for="alert-<?= $escaper->escapeHtmlAttr($name) ?>">
+                    <span><?= $escaper->escapeHtml($label) ?></span>
+                </label>
+                <div class="admin__field-control">
+                    <input class="admin__control-text" name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                           id="alert-<?= $escaper->escapeHtmlAttr($name) ?>"
+                           type="<?= $escaper->escapeHtmlAttr($type) ?>"
+                           value="<?= $escaper->escapeHtmlAttr((string)($filters[$name] ?? '')) ?>"
+                           <?php if ($min !== ''): ?>
+                           min="<?= $escaper->escapeHtmlAttr($min) ?>" max="<?= $escaper->escapeHtmlAttr($max) ?>"
+                           <?php endif; ?>
+                           <?php if ($type === 'text'): ?>maxlength="64"<?php endif; ?>>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </fieldset>
+    <div class="actions">
+        <button class="action-primary" type="submit"><?= $escaper->escapeHtml(__('Apply filters')) ?></button>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>"><?= $escaper->escapeHtml(__('Clear')) ?></a>
+    </div>
+</form>
+<?php if (!empty($report['invalid'])): ?>
+    <p role="alert">
+        <?= $escaper->escapeHtml(__('Review the filter values and check that each date or age range is ordered.')) ?>
+    </p>
+    <?php return; ?>
+<?php endif; ?>
+<h2><?= $escaper->escapeHtml(__('Request status')) ?></h2>
+<p>
+    <?= $escaper->escapeHtml(__('Totals include every retained status that matches the filters.')) ?>
+    <?= $escaper->escapeHtml(__('A handoff records acceptance by the transport.')) ?>
+</p>
+<table class="data-grid">
+    <thead><tr><?php foreach ($states as $title): ?>
+        <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml($title) ?></th>
+    <?php endforeach; ?></tr></thead>
+    <tbody><tr><?php foreach ($states as $state => $title): ?>
+        <td><?= (int)($report['totals'][$state] ?? 0) ?></td>
+    <?php endforeach; ?></tr></tbody>
+</table>
+<h2><?= $escaper->escapeHtml(__('Selections for %1', $states[$filters['status']])) ?></h2>
+<p>
+    <?= $escaper->escapeHtml(__('Groups are ordered by number of requests, then by oldest confirmation.')) ?>
+    <?= $escaper->escapeHtml(__('Times are in UTC.')) ?>
+</p>
+<table class="data-grid">
+    <thead><tr>
+        <?php foreach ([
+            __('Store'), __('Product SKU'), __('Selection SKUs'), __('Option or link IDs'), __('Condition'),
+            __('Requests'), __('Oldest confirmation'), __('Last checked'), __('Next check'), __('Last decision'),
+        ] as $heading): ?>
+            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+        <?php endforeach; ?>
+    </tr></thead>
+    <tbody>
+    <?php if (!$report['rows']): ?>
+        <tr><td colspan="10"><?= $escaper->escapeHtml(__('No requests match these filters.')) ?></td></tr>
+    <?php endif; ?>
+    <?php foreach ($report['rows'] as $row): ?>
+        <?php
+        $store = $report['stores'][$row['store_id']] ?? null;
+        $decision = $row['reason'] ?? ($row['last_checked'] ? '' : 'unchecked');
+        $parts = array_map(static function (array $part): string {
+            $qty = str_contains($part['qty'], '.') ? rtrim(rtrim($part['qty'], '0'), '.') : $part['qty'];
+            return $qty === '1' ? $part['sku'] : (string)__('%1 × %2', $part['sku'], $qty);
+        }, $row['selection_skus']);
+        ?>
+        <tr>
+            <td><?= $escaper->escapeHtml($store?->getName() ?? '#' . $row['store_id']) ?></td>
+            <td><?= $escaper->escapeHtml($row['sku']) ?></td>
+            <td><?= $escaper->escapeHtml(implode(', ', $parts) ?: '—') ?></td>
+            <td><?= $escaper->escapeHtml(implode(', ', $row['option_ids']) ?: '—') ?></td>
+            <td><?= $escaper->escapeHtml($kinds[$row['kind']] ?? $row['kind']) ?></td>
+            <td><?= (int)$row['requests'] ?></td>
+            <td><?= $escaper->escapeHtml($row['oldest'] ?? '—') ?></td>
+            <td><?= $escaper->escapeHtml($row['last_checked'] ?? '—') ?></td>
+            <td><?= $escaper->escapeHtml($row['next_check'] ?? '—') ?></td>
+            <td><?= $escaper->escapeHtml($reasons[$decision] ?? ($decision ?: '—')) ?></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+<?php if ($filters['p'] > 1 || $report['has_more']): ?>
+    <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Demand pages')) ?>">
+        <?php if ($filters['p'] > 1): ?>
+            <a href="<?= $escaper->escapeUrl($block->pageUrl($filters, $filters['p'] - 1)) ?>">
+                <?= $escaper->escapeHtml(__('Previous page')) ?>
+            </a>
+        <?php endif; ?>
+        <?php if ($report['has_more']): ?>
+            <a href="<?= $escaper->escapeUrl($block->pageUrl($filters, $filters['p'] + 1)) ?>">
+                <?= $escaper->escapeHtml(__('Next page')) ?>
+            </a>
+        <?php endif; ?>
+    </nav>
+<?php endif; ?>

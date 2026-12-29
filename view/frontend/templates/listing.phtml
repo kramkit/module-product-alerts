@@ -1,0 +1,13 @@
+<?php
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \KramKit\ProductAlerts\ViewModel\ListingLink $viewModel */
+$viewModel = $block->getViewModel();
+$product = $block->getItem() ? $block->getItem()->getProduct() : $block->getProduct();
+$url = $viewModel->url($product);
+?>
+<?php if ($url): ?>
+    <a href="<?= $escaper->escapeUrl($url) ?>" class="action product-alert-link"
+       aria-label="<?= $escaper->escapeHtmlAttr(__('Get alerts for %1', $product->getName())) ?>">
+        <?= $escaper->escapeHtml(__('Get product alerts')) ?>
+    </a>
+<?php endif; ?>

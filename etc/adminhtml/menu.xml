@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_ProductAlerts::demand" title="Product Alert Demand" translate="title" module="KramKit_ProductAlerts" sortOrder="85" parent="Magento_Catalog::inventory" action="kramkit_alerts/demand/index" resource="KramKit_ProductAlerts::demand"/>
+        <add id="KramKit_ProductAlerts::operations" title="Product Alert Operations" translate="title" module="KramKit_ProductAlerts" sortOrder="86" parent="Magento_Catalog::inventory" action="kramkit_alerts/operations/index" resource="KramKit_ProductAlerts::operations"/>
+    </menu>
+</config>

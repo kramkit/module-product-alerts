@@ -1,0 +1,135 @@
+{
+    "kramkit_product_alert": {
+        "column": {
+            "alert_id": true,
+            "store_id": true,
+            "customer_id": true,
+            "group_id": true,
+            "product_id": true,
+            "selection": true,
+            "selection_key": true,
+            "recipient": true,
+            "kind": true,
+            "baseline": true,
+            "threshold": true,
+            "currency": true,
+            "request_key": true,
+            "confirm_hash": true,
+            "cancel_hash": true,
+            "status": true,
+            "reason": true,
+            "created_at": true,
+            "confirmed_at": true,
+            "expires_at": true,
+            "check_at": true,
+            "revision": true,
+            "remind": true,
+            "reminded_at": true,
+            "last_checked_at": true,
+            "tracking": true,
+            "attempts": true,
+            "first_due_at": true
+        },
+        "index": {
+            "KRAMKIT_PRODUCT_ALERT_STATUS_CHECK_AT_ALERT_ID": true,
+            "KRAMKIT_PRODUCT_ALERT_EXPIRES_AT": true,
+            "KRAMKIT_PRODUCT_ALERT_STORE_ID_PRODUCT_ID_KIND": true,
+            "KRAMKIT_PRODUCT_ALERT_STATUS_CHECK_AT_CONFIRMED_AT_ALERT_ID": true,
+            "KRAMKIT_PRODUCT_ALERT_CUSTOMER_ID_STORE_ID_STATUS": true,
+            "KRAMKIT_PRODUCT_ALERT_REMIND_REMINDED_AT_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_PRODUCT_ALERT_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_PRODUCT_ALERT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true,
+            "KRAMKIT_PRODUCT_ALERT_REQUEST_KEY": true,
+            "KRAMKIT_PRODUCT_ALERT_CONFIRM_HASH": true,
+            "KRAMKIT_PRODUCT_ALERT_CANCEL_HASH": true
+        }
+    },
+    "kramkit_product_alert_limit": {
+        "column": {
+            "bucket": true,
+            "attempts": true,
+            "expires_at": true
+        },
+        "index": {
+            "KRAMKIT_PRODUCT_ALERT_LIMIT_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_product_alert_sku": {
+        "column": {
+            "alert_id": true,
+            "sku": true,
+            "qty": true
+        },
+        "index": {
+            "KRAMKIT_PRODUCT_ALERT_SKU_SKU_ALERT_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_PRD_ALERT_SKU_ALERT_ID_KRAMKIT_PRD_ALERT_ALERT_ID": true
+        }
+    },
+    "kramkit_product_alert_delivery": {
+        "column": {
+            "alert_id": true,
+            "store_id": true,
+            "product_id": true,
+            "status": true,
+            "reason": true,
+            "attempts": true,
+            "intent": true,
+            "created_at": true,
+            "updated_at": true,
+            "clicked_at": true,
+            "click_hash": true,
+            "recipient_key": true,
+            "order_id": true,
+            "order_state": true,
+            "attributed_at": true,
+            "attributed_amount": true,
+            "currency": true,
+            "match_request": true
+        },
+        "index": {
+            "KRAMKIT_PRODUCT_ALERT_DELIVERY_STATUS_UPDATED_AT": true,
+            "KRAMKIT_PRODUCT_ALERT_DELIVERY_STORE_ID_CREATED_AT": true,
+            "KRAMKIT_PRODUCT_ALERT_DELIVERY_CREATED_AT": true,
+            "KRAMKIT_PRODUCT_ALERT_DELIVERY_STORE_ID_RECIPIENT_KEY_CLICKED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_PRODUCT_ALERT_DELIVERY_ORDER_ID": true,
+            "KRAMKIT_PRODUCT_ALERT_DELIVERY_CLICK_HASH": true
+        }
+    },
+    "kramkit_product_alert_budget": {
+        "column": {
+            "bucket": true,
+            "used": true,
+            "expires_at": true
+        },
+        "index": {
+            "KRAMKIT_PRODUCT_ALERT_BUDGET_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_product_alert_change": {
+        "column": {
+            "sku": true,
+            "changed_at": true
+        },
+        "index": {
+            "KRAMKIT_PRODUCT_ALERT_CHANGE_CHANGED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

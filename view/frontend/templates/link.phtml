@@ -1,0 +1,12 @@
+<?php
+/** @var \KramKit\ProductAlerts\Block\Link $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$url = $block->alertUrl();
+?>
+<?php if ($url): ?>
+    <div class="product alert">
+        <a href="<?= $escaper->escapeUrl($url) ?>" class="action alert" data-product-alert-link>
+            <?= $escaper->escapeHtml(__('Get product alerts')) ?>
+        </a>
+    </div>
+<?php endif; ?>

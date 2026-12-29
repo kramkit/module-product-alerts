@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="KramKit_ProductAlerts">
+        <sequence>
+            <module name="Magento_Catalog"/>
+            <module name="Magento_Customer"/>
+            <module name="Magento_Config"/>
+            <module name="Magento_Cron"/>
+            <module name="Magento_Email"/>
+            <module name="Magento_InventorySales"/>
+            <module name="Magento_Msrp"/>
+            <module name="Magento_Bundle"/>
+            <module name="Magento_ConfigurableProduct"/>
+            <module name="Magento_Downloadable"/>
+            <module name="Magento_GroupedProduct"/>
+            <module name="Magento_GraphQl"/>
+            <module name="Magento_CustomerGraphQl"/>
+            <module name="Magento_Sales"/>
+            <module name="Magento_Quote"/>
+            <module name="Magento_ProductAlert"/>
+            <module name="Magento_Tax"/>
+            <module name="Magento_Wishlist"/>
+            <module name="Magento_InventoryConfigurationApi"/>
+            <module name="Magento_InventoryReservationsApi"/>
+            <module name="Magento_InventoryApi"/>
+        </sequence>
+    </module>
+</config>

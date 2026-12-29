@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="catalog_product_save_commit_after">
+        <observer name="kramkit_product_alert_update" instance="KramKit\ProductAlerts\Observer\ProductChange"/>
+    </event>
+    <event name="catalog_product_delete_commit_after">
+        <observer name="kramkit_product_alert_delete" instance="KramKit\ProductAlerts\Observer\ProductChange"/>
+    </event>
+    <event name="sales_order_save_commit_after">
+        <observer name="kramkit_product_alert_order" instance="KramKit\ProductAlerts\Observer\OrderChange"/>
+    </event>
+</config>
