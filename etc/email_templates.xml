@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template id="kramkit_alerts_general_confirmation" label="Product Alert Confirmation"
+              file="confirmation.html" type="html" module="KramKit_ProductAlerts" area="frontend"/>
+    <template id="kramkit_alerts_general_notification" label="Product Alert Notification"
+              file="notification.html" type="html" module="KramKit_ProductAlerts" area="frontend"/>
+    <template id="kramkit_alerts_general_reminder" label="Product Alert Expiry Reminder"
+              file="reminder.html" type="html" module="KramKit_ProductAlerts" area="frontend"/>
+</config>

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_product_alert_native_audit" xsi:type="object">KramKit\ProductAlerts\Console\Command\NativeAudit</item>
+                <item name="kramkit_product_alert_native_cutover" xsi:type="object">KramKit\ProductAlerts\Console\Command\NativeCutoverCheck</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\InventoryApi\Api\SourceItemsSaveInterface">
+        <plugin name="kramkit_product_alert_sources" type="KramKit\ProductAlerts\Plugin\Inventory"/>
+    </type>
+    <type name="Magento\InventoryReservationsApi\Model\AppendReservationsInterface">
+        <plugin name="kramkit_product_alert_reservations" type="KramKit\ProductAlerts\Plugin\Inventory"/>
+    </type>
+</config>

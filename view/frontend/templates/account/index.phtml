@@ -1,0 +1,34 @@
+<?php
+/** @var \KramKit\ProductAlerts\Block\Account\Alerts $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->getAlerts();
+$page = $data['page_info'];
+?>
+<p><?= $escaper->escapeHtml(__('Alerts are listed for the current store view.')) ?></p>
+<?php if (!$data['items']): ?>
+    <p><?= $escaper->escapeHtml($page['current_page'] === 1
+            ? __('You have no current alerts in this store view.')
+            : __('There are no alerts on this page.')) ?></p>
+<?php endif; ?>
+<?php foreach ($data['items'] as $alert): ?>
+    <div class="kk-alert-panel">
+        <h2><?= $escaper->escapeHtml($alert['label']) ?></h2>
+        <?= /* @noEscape */ $block->getActions($alert) ?>
+    </div>
+<?php endforeach; ?>
+<?php if ($page['current_page'] > 1 || $page['total_pages'] > 1): ?>
+    <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Alert pages')) ?>">
+        <?php if ($page['current_page'] > 1): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('productalerts/account/index', [
+                '_scope_to_url' => true,
+                '_query' => ['p' => min(max(1, $page['total_pages']), $page['current_page'] - 1)],
+            ])) ?>"><?= $escaper->escapeHtml(__('Previous page')) ?></a>
+        <?php endif; ?>
+        <?php if ($page['current_page'] < min(10000, $page['total_pages'])): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('productalerts/account/index', [
+                '_scope_to_url' => true,
+                '_query' => ['p' => $page['current_page'] + 1],
+            ])) ?>"><?= $escaper->escapeHtml(__('Next page')) ?></a>
+        <?php endif; ?>
+    </nav>
+<?php endif; ?>

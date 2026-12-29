@@ -1,0 +1,243 @@
+<?php
+/** @var \KramKit\ProductAlerts\Block\Adminhtml\Operations $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$report = $block->report();
+$filters = $report['filters'];
+$states = $block->states();
+$canReview = $block->canReview();
+$reasons = [
+    'unknown_handoff' => __('Transport outcome unknown'),
+    'worker_interrupted' => __('Worker stopped during handoff'),
+    'delivery_retry' => __('Preparation failed before handoff'),
+    'delivery_failed' => __('Preparation attempts exhausted'),
+];
+$choices = [
+    'website_id' => [__('Website'), [0 => __('All websites')] + array_map(
+        static fn($website) => $website->getName(),
+        $report['websites']
+    )],
+    'store_id' => [__('Store view'), [0 => __('All store views')] + array_map(
+        static fn($store) => $store->getName(),
+        $report['stores']
+    )],
+    'delivery_status' => [__('Ledger status'), ['' => __('All statuses')] + $states],
+];
+$dateFields = ['from' => __('Attempt cohort from (UTC)'), 'to' => __('Attempt cohort through (UTC)')];
+?>
+<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>">
+    <fieldset class="admin__fieldset">
+        <?php foreach ($choices as $name => [$label, $values]): ?>
+            <div class="admin__field">
+                <label class="admin__field-label" for="operations-<?= $escaper->escapeHtmlAttr($name) ?>">
+                    <span><?= $escaper->escapeHtml($label) ?></span>
+                </label>
+                <div class="admin__field-control">
+                    <select name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                            id="operations-<?= $escaper->escapeHtmlAttr($name) ?>" class="admin__control-select">
+                        <?php foreach ($values as $value => $title): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr((string)$value) ?>"
+                                <?= (string)($filters[$name] ?? ($value === 0 ? 0 : '')) === (string)$value
+                                    ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($title) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        <?php foreach ($dateFields as $name => $label): ?>
+            <div class="admin__field">
+                <label class="admin__field-label" for="operations-<?= $escaper->escapeHtmlAttr($name) ?>">
+                    <span><?= $escaper->escapeHtml($label) ?></span>
+                </label>
+                <div class="admin__field-control">
+                    <input class="admin__control-text" name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                           id="operations-<?= $escaper->escapeHtmlAttr($name) ?>" type="date"
+                           value="<?= $escaper->escapeHtmlAttr((string)($filters[$name] ?? '')) ?>">
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </fieldset>
+    <div class="actions">
+        <button class="action-primary" type="submit"><?= $escaper->escapeHtml(__('Apply filters')) ?></button>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>"><?= $escaper->escapeHtml(__('Clear')) ?></a>
+    </div>
+</form>
+<?php if (!empty($report['invalid'])): ?>
+    <p role="alert">
+        <?= $escaper->escapeHtml(__('Review the filter values and check that the dates are ordered.')) ?>
+    </p>
+    <?php return; ?>
+<?php endif; ?>
+<h2><?= $escaper->escapeHtml(__('Processing health')) ?></h2>
+<dl>
+    <dt><?= $escaper->escapeHtml(__('Latest scheduled run at or before now (UTC)')) ?></dt>
+    <dd><?= $escaper->escapeHtml($report['cron']['scheduled_at'] ?? __('No recent schedule recorded')) ?></dd>
+    <dt><?= $escaper->escapeHtml(__('Latest scheduled run status')) ?></dt>
+    <dd><?= $escaper->escapeHtml($report['cron']['status'] ?? '—') ?></dd>
+    <dt><?= $escaper->escapeHtml(__('Last successful completion (UTC)')) ?></dt>
+    <dd><?= $escaper->escapeHtml($report['last_success'] ?? __('No recent success recorded')) ?></dd>
+    <dt><?= $escaper->escapeHtml(__('Due requests in the selected stores')) ?></dt>
+    <dd><?= (int)$report['due'] ?></dd>
+    <dt><?= $escaper->escapeHtml(__('Oldest due check in the selected stores (UTC)')) ?></dt>
+    <dd><?= $escaper->escapeHtml($report['oldest_due'] ?? '—') ?></dd>
+</dl>
+<h2><?= $escaper->escapeHtml(__('Delivery status')) ?></h2>
+<p>
+    <?= $escaper->escapeHtml(__('Totals cover the selected attempt cohort. A handoff records transport acceptance.')) ?>
+</p>
+<table class="data-grid">
+    <thead><tr><?php foreach ($states as $title): ?>
+        <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml($title) ?></th>
+    <?php endforeach; ?></tr></thead>
+    <tbody><tr><?php foreach ($states as $state => $title): ?>
+        <td><?= (int)($report['counts'][$state] ?? 0) ?></td>
+    <?php endforeach; ?></tr></tbody>
+</table>
+<h2><?= $escaper->escapeHtml(__('Delivery ledger')) ?></h2>
+<p>
+    <?= $escaper->escapeHtml(__('Review uncertain handoffs against your transport records.')) ?>
+    <?= $escaper->escapeHtml(__('Marking a handoff reviewed closes the review and preserves the original outcome.')) ?>
+</p>
+<table class="data-grid">
+    <thead><tr>
+        <?php foreach ([
+            __('Alert ID'), __('Store'), __('Product ID'), __('Status'), __('Attempts'), __('Last decision'),
+            __('First attempt (UTC)'), __('Last update (UTC)'), __('First click (UTC)'), __('Attributed order state'),
+        ] as $heading): ?>
+            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+        <?php endforeach; ?>
+        <?php if ($canReview): ?>
+            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Review')) ?></th>
+        <?php endif; ?>
+    </tr></thead>
+    <tbody>
+    <?php if (!$report['rows']): ?>
+        <tr>
+            <td colspan="<?= $canReview ? 11 : 10 ?>">
+                <?= $escaper->escapeHtml(__('No handoffs match these filters.')) ?>
+            </td>
+        </tr>
+    <?php endif; ?>
+    <?php foreach ($report['rows'] as $row): ?>
+        <?php
+        $id = (int)$row['alert_id'];
+        $store = $report['stores'][$row['store_id']] ?? null;
+        ?>
+        <tr>
+            <td><?= $escaper->escapeHtml((string)$id) ?></td>
+            <td><?= $escaper->escapeHtml($store?->getName() ?? '#' . $row['store_id']) ?></td>
+            <td><?= (int)$row['product_id'] ?></td>
+            <td><?= $escaper->escapeHtml($states[$row['status']] ?? $row['status']) ?></td>
+            <td><?= (int)$row['attempts'] ?></td>
+            <td><?= $escaper->escapeHtml($reasons[$row['reason'] ?? ''] ?? $row['reason'] ?? '—') ?></td>
+            <td><?= $escaper->escapeHtml($row['created_at']) ?></td>
+            <td><?= $escaper->escapeHtml($row['updated_at']) ?></td>
+            <td><?= $escaper->escapeHtml($row['clicked_at'] ?? '—') ?></td>
+            <td><?= $escaper->escapeHtml($row['order_state'] ?? '—') ?></td>
+            <?php if ($canReview): ?>
+                <td>
+                    <?php if ($row['status'] === 'uncertain'): ?>
+                        <form method="post"
+                              action="<?= $escaper->escapeUrl($block->getUrl('kramkit_alerts/delivery/review')) ?>">
+                            <input type="hidden" name="form_key"
+                                   value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                            <input type="hidden" name="alert_id"
+                                   value="<?= $escaper->escapeHtmlAttr((string)$id) ?>">
+                            <label for="acknowledge-<?= $escaper->escapeHtmlAttr((string)$id) ?>">
+                                <input type="checkbox" id="acknowledge-<?= $escaper->escapeHtmlAttr((string)$id) ?>"
+                                       name="acknowledge" value="1" required="required">
+                                <?= $escaper->escapeHtml(__('I reviewed the handoff')) ?>
+                            </label>
+                            <button type="submit" class="action-secondary">
+                                <?= $escaper->escapeHtml(__('Mark reviewed')) ?>
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </td>
+            <?php endif; ?>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+<?php if ($filters['p'] > 1 || $report['has_more']): ?>
+    <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Delivery pages')) ?>">
+        <?php if ($filters['p'] > 1): ?>
+            <a href="<?= $escaper->escapeUrl($block->pageUrl($filters, $filters['p'] - 1)) ?>">
+                <?= $escaper->escapeHtml(__('Previous page')) ?>
+            </a>
+        <?php endif; ?>
+        <?php if ($report['has_more']): ?>
+            <a href="<?= $escaper->escapeUrl($block->pageUrl($filters, $filters['p'] + 1)) ?>">
+                <?= $escaper->escapeHtml(__('Next page')) ?>
+            </a>
+        <?php endif; ?>
+    </nav>
+<?php endif; ?>
+<h2><?= $escaper->escapeHtml(__('Attribution by currency')) ?></h2>
+<p>
+    <?= $escaper->escapeHtml(__('An eligible order may be credited within seven days of a recorded click.')) ?>
+    <?= $escaper->escapeHtml(__('Net value reflects cancellations and returns.')) ?>
+</p>
+<table class="data-grid">
+    <thead><tr>
+        <?php foreach ([
+            __('Currency'), __('Alerts with a recorded click'), __('Attributed orders'), __('Canceled orders'),
+            __('Fully refunded orders'), __('Partially refunded orders'), __('Net credited value'),
+        ] as $heading): ?>
+            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+        <?php endforeach; ?>
+    </tr></thead>
+    <tbody>
+    <?php if (!$report['attribution']): ?>
+        <tr><td colspan="7"><?= $escaper->escapeHtml(__('No clicks or eligible orders in this cohort.')) ?></td></tr>
+    <?php endif; ?>
+    <?php foreach ($report['attribution'] as $row): ?>
+        <tr>
+            <td><?= $escaper->escapeHtml($row['currency']) ?></td>
+            <td><?= (int)$row['clicks'] ?></td>
+            <td><?= (int)$row['orders'] ?></td>
+            <td><?= (int)$row['canceled'] ?></td>
+            <td><?= (int)$row['refunded'] ?></td>
+            <td><?= (int)$row['partial_refund'] ?></td>
+            <td><?= $escaper->escapeHtml($row['net']) ?></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+<h2><?= $escaper->escapeHtml(__('Native alert migration dry run')) ?></h2>
+<p>
+    <?= $escaper->escapeHtml(__('Before cutover, disable native alerts for the channel across the website.')) ?>
+    <?= $escaper->escapeHtml(__('Verify that the Magento product_alert queue has drained.')) ?>
+    <?= $escaper->escapeHtml(__('Shoppers confirm each new KramKit request.')) ?>
+</p>
+<table class="data-grid">
+    <thead><tr>
+        <?php foreach ([
+            __('Website'), __('Channel'), __('Native subscriptions'), __('Native history'),
+            __('Unmapped store'), __('Default store ID'), __('Native enabled store IDs'),
+            __('KramKit configured store IDs'), __('Provider overlap'),
+        ] as $heading): ?>
+            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+        <?php endforeach; ?>
+    </tr></thead>
+    <tbody>
+    <?php if (!$report['native']): ?>
+        <tr><td colspan="9"><?= $escaper->escapeHtml(__('No storefront websites are configured.')) ?></td></tr>
+    <?php endif; ?>
+    <?php foreach ($report['native'] as $row): ?>
+        <tr>
+            <td><?= $escaper->escapeHtml($row['website_code'] . ' (#' . $row['website_id'] . ')') ?></td>
+            <td><?= $escaper->escapeHtml($row['channel'] === 'stock' ? __('Stock') : __('Price')) ?></td>
+            <td><?= (int)$row['native_queue'] ?></td>
+            <td><?= (int)$row['native_history'] ?></td>
+            <td><?= (int)$row['unmapped_store'] ?></td>
+            <td><?= (int)$row['default_store_id'] ?></td>
+            <td><?= $escaper->escapeHtml(implode(', ', $row['native_enabled_stores']) ?: '—') ?></td>
+            <td><?= $escaper->escapeHtml(implode(', ', $row['kramkit_enabled_stores']) ?: '—') ?></td>
+            <td><?= $escaper->escapeHtml($row['native_enabled_stores'] && $row['kramkit_enabled_stores']
+                    ? __('KramKit blocked') : '—') ?></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>

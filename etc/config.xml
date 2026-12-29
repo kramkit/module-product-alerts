@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <kramkit_alerts>
+            <general>
+                <enabled>0</enabled>
+                <price>1</price>
+                <stock>1</stock>
+                <tracking>0</tracking>
+                <identity>general</identity>
+                <confirmation>kramkit_alerts_general_confirmation</confirmation>
+                <notification>kramkit_alerts_general_notification</notification>
+                <reminder>kramkit_alerts_general_reminder</reminder>
+            </general>
+            <delivery>
+                <physical>1</physical>
+                <buffer>0</buffer>
+                <ratio>1</ratio>
+                <wave>100</wave>
+                <hold>60</hold>
+                <daily>6</daily>
+            </delivery>
+        </kramkit_alerts>
+    </default>
+</config>

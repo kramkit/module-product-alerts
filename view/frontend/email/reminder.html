@@ -1,0 +1,21 @@
+<!--@subject {{trans "Your product alert expires soon"}} @-->
+<!--@vars {
+    "var language_tag":"Store Language Tag",
+    "var guest":"Guest Request",
+    "var product_label":"Product Name",
+    "var expires":"Expiration Date",
+    "var manage_url":"Management Page URL"
+} @-->
+<!doctype html>
+<html lang="{{var language_tag|escape}}">
+<body style="margin:0;background:#f1f5f9;color:#1e293b;font:16px/1.55 Arial,sans-serif">
+    <div style="max-width:600px;margin:24px auto;padding:24px;background:#fff">
+        <h1 style="font-size:24px">{{trans "Your product alert expires soon"}}</h1>
+        <p><strong>{{var product_label|escape}}</strong></p>
+        <p>{{trans "You asked for a reminder. Your alert expires on %date UTC." date=$expires}}</p>
+        <p>{{trans "No action is needed to let this alert expire."}}</p>
+        {{if guest}}<p>{{trans "To change or cancel this alert, use the private link in your confirmation email."}}</p>{{/if}}
+        <a href="{{var manage_url|escape}}" style="color:#17436a">{{trans "View product alerts"}}</a>
+    </div>
+</body>
+</html>

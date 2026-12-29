@@ -1,0 +1,359 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->getData('alert');
+$offer = $data['offer'];
+$indexUrl = $block->getUrl('productalerts/alert/index', ['id' => $data['id'], '_nosid' => true]);
+$draft = array_is_list($data['draft']) ? ['pick' => $data['draft']] : $data['draft'];
+$picks = (array)($draft['pick'] ?? []);
+$quantities = (array)($draft['quantities'] ?? []);
+$optionValues = (array)($draft['options'] ?? []);
+$value = static fn (mixed $input): string =>
+    is_string($input) || is_int($input) || is_float($input) ? (string)$input : '';
+$giftCard = $data['gift_card'];
+$giftAmount = $value($draft['giftcard_amount'] ?? '');
+$openGiftAmount = $giftAmount !== '' && !in_array((float)$giftAmount, $giftCard['fixed'] ?? [], true);
+if ($offer && $data['price']) {
+    $taxBasis = $offer->taxIncluded
+        ? __(
+            'Prices use the catalog subtotal for your selection and quantity in %1, including catalog tax.',
+            $offer->currency
+        )
+        : __(
+            'Prices use the catalog subtotal for your selection and quantity in %1, before tax.',
+            $offer->currency
+        );
+    $priceExclusions = __(
+        'Shipping, cart promotions and checkout tax adjustments are excluded. Price alerts wait for availability.'
+    );
+}
+?>
+<section class="kk-alert-panel kk-alert-selection" aria-labelledby="kk-alert-heading">
+    <h2 id="kk-alert-heading"><?= $escaper->escapeHtml($data['name']) ?></h2>
+    <?php if (!$offer): ?>
+        <p>
+            <?= $escaper->escapeHtml(
+                __('Choose the exact items and quantities to follow. Sold-out choices are included.')
+            ) ?>
+        </p>
+        <?php if ($data['error']): ?>
+            <p class="kk-alert-error" role="alert"><?= $escaper->escapeHtml($data['error']) ?></p>
+        <?php endif; ?>
+        <?php if ($data['blocked']): ?>
+            <p class="kk-alert-error" role="alert"><?= $escaper->escapeHtml(__(
+                'This product requires a customizable option unavailable for alerts (%1).',
+                implode(', ', array_column($data['blocked'], 'label'))
+            )) ?></p>
+        <?php else: ?>
+            <form action="<?= $escaper->escapeUrl($indexUrl) ?>" method="post">
+                <?= $block->getBlockHtml('formkey') ?>
+                <?php if ($data['type'] !== 'grouped'): ?>
+                    <div class="kk-alert-field">
+                        <label for="kk-alert-qty"><?= $escaper->escapeHtml(__('Quantity')) ?></label>
+                        <input id="kk-alert-qty" name="qty" type="number" min="0.0001" step="0.0001" inputmode="decimal"
+                               aria-describedby="kk-alert-qty-hint"
+                               value="<?= $escaper->escapeHtmlAttr($value($draft['qty'] ?? '')) ?>">
+                        <small id="kk-alert-qty-hint">
+                            <?= $escaper->escapeHtml(
+                                __('Leave blank to use the minimum purchase quantity for this selection.')
+                            ) ?>
+                        </small>
+                    </div>
+                <?php endif; ?>
+                <?php foreach ($data['groups'] as $group): ?>
+                    <fieldset>
+                        <legend><?= $escaper->escapeHtml($group['label']) ?>
+                            <?= $group['required'] ? $escaper->escapeHtml(__('(required)')) : '' ?></legend>
+                        <?php if ($data['type'] === 'grouped'): ?>
+                            <small>
+                                <?= $escaper->escapeHtml(
+                                    __('Enter quantities for the items to follow. Leave other items blank.')
+                                ) ?>
+                            </small>
+                            <?php foreach ($group['items'] as $id => $label): ?>
+                                <div class="kk-alert-field kk-alert-quantity">
+                                    <label for="kk-alert-part-<?= (int)$id ?>">
+                                        <?= $escaper->escapeHtml($label) ?>
+                                    </label>
+                                    <input id="kk-alert-part-<?= (int)$id ?>" name="quantities[<?= (int)$id ?>]"
+                                           type="number" min="0" step="0.0001" inputmode="decimal"
+                                           value="<?= $escaper->escapeHtmlAttr($value($quantities[$id] ?? '')) ?>">
+                                    <small>
+                                        <?= $escaper->escapeHtml(
+                                            __('Minimum purchase quantity: %1', $group['quantities'][$id]['default'])
+                                        ) ?>
+                                    </small>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php elseif ($group['multiple']): ?>
+                            <?php foreach ($group['items'] as $id => $label): ?>
+                                <label class="kk-alert-row">
+                                    <input name="pick[]" type="checkbox" value="<?= (int)$id ?>"
+                                        <?= in_array($id, $picks) ? 'checked' : '' ?>>
+                                    <span><?= $escaper->escapeHtml($label) ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <select name="pick[]" aria-label="<?= $escaper->escapeHtmlAttr($group['label']) ?>"
+                                <?= $group['required'] ? 'required' : '' ?>>
+                                <option value=""><?= $escaper->escapeHtml(__('Select an option')) ?></option>
+                                <?php foreach ($group['items'] as $id => $label): ?>
+                                    <option value="<?= (int)$id ?>" <?= in_array($id, $picks) ? 'selected' : '' ?>>
+                                        <?= $escaper->escapeHtml($label) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        <?php endif; ?>
+                        <?php if ($data['type'] === 'bundle'): ?>
+                            <?php foreach ($group['quantities'] ?? [] as $id => $quantity): ?>
+                                <?php if ($quantity['changeable']): ?>
+                                    <div class="kk-alert-field kk-alert-quantity">
+                                        <label for="kk-alert-part-<?= (int)$id ?>"><?= $escaper->escapeHtml(__(
+                                            'Quantity per bundle for %1',
+                                            $group['items'][$id]
+                                        )) ?></label>
+                                        <input id="kk-alert-part-<?= (int)$id ?>" name="quantities[<?= (int)$id ?>]"
+                                               type="number" min="0.0001" step="0.0001" inputmode="decimal"
+                                               value="<?= $escaper->escapeHtmlAttr($value($quantities[$id] ?? '')) ?>">
+                                        <small>
+                                            <?= $escaper->escapeHtml(
+                                                __('Leave blank to use %1.', $quantity['default'])
+                                            ) ?>
+                                        </small>
+                                    </div>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                        <?php if (!$group['items']): ?>
+                            <small><?= $escaper->escapeHtml(__('No choices are available for alerts.')) ?></small>
+                        <?php endif; ?>
+                    </fieldset>
+                <?php endforeach; ?>
+                <?php if ($giftCard): ?>
+                    <fieldset>
+                        <legend><?= $escaper->escapeHtml(__('Gift card amount (%1)', $giftCard['currency'])) ?></legend>
+                        <label for="kk-alert-gift-choice"><?= $escaper->escapeHtml(__('Follow this amount')) ?></label>
+                        <select id="kk-alert-gift-choice" name="giftcard_choice">
+                            <option value=""><?= $escaper->escapeHtml(__('Lowest available amount')) ?></option>
+                            <?php foreach ($giftCard['fixed'] as $amount): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr((string)$amount) ?>"
+                                    <?= $giftAmount !== '' && (float)$giftAmount === $amount ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml(__('%1 %2', $giftCard['currency'], $amount)) ?>
+                                </option>
+                            <?php endforeach; ?>
+                            <?php if ($giftCard['open']): ?>
+                                <option value="open" <?= $openGiftAmount ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml(__('Enter an amount')) ?>
+                                </option>
+                            <?php endif; ?>
+                        </select>
+                        <?php if ($giftCard['open']): ?>
+                            <div class="kk-alert-field">
+                                <label for="kk-alert-gift-amount">
+                                    <?= $escaper->escapeHtml(__('Your gift card amount')) ?>
+                                </label>
+                                <input id="kk-alert-gift-amount" name="giftcard_amount" type="number"
+                                       inputmode="decimal" step="0.0001"
+                                       min="<?= $escaper->escapeHtmlAttr((string)$giftCard['min']) ?>"
+                                    <?php if ($giftCard['max'] > 0): ?>
+                                       max="<?= $escaper->escapeHtmlAttr((string)$giftCard['max']) ?>"
+                                    <?php endif; ?>
+                                       aria-describedby="kk-alert-gift-hint"
+                                       value="<?= $escaper->escapeHtmlAttr($openGiftAmount ? $giftAmount : '') ?>">
+                                <small id="kk-alert-gift-hint">
+                                    <?= $escaper->escapeHtml($giftCard['max'] > 0
+                                        ? __('For an entered amount, use %1 to %2.', $giftCard['min'], $giftCard['max'])
+                                        : __('For an entered amount, use at least %1.', $giftCard['min'])) ?>
+                                </small>
+                            </div>
+                        <?php endif; ?>
+                    </fieldset>
+                <?php endif; ?>
+                <?php foreach ($data['options'] as $id => $option): ?>
+                    <?php
+                    $id = (int)$id;
+                    $name = 'options[' . $id . ']';
+                    $optionValue = $optionValues[$id] ?? '';
+                    $required = $option['required'];
+                    $caption = $required ? __('%1 (required)', $option['label']) : $option['label'];
+                    $type = $option['type'];
+                    ?>
+                    <?php if ($option['multiple'] || $type === 'radio'): ?>
+                        <?php $inputName = $name . ($option['multiple'] ? '[]' : ''); ?>
+                        <fieldset>
+                            <legend><?= $escaper->escapeHtml($caption) ?></legend>
+                            <?php if ($type === 'radio' && !$required): ?>
+                                <label class="kk-alert-row">
+                                    <input name="<?= $escaper->escapeHtmlAttr($name) ?>" type="radio" value=""
+                                        <?= $optionValue === '' ? 'checked' : '' ?>>
+                                    <span><?= $escaper->escapeHtml(__('None')) ?></span>
+                                </label>
+                            <?php endif; ?>
+                            <?php foreach ($option['items'] as $itemId => $label): ?>
+                                <label class="kk-alert-row">
+                                    <input
+                                        name="<?= $escaper->escapeHtmlAttr($inputName) ?>"
+                                        type="<?= $option['multiple'] ? 'checkbox' : 'radio' ?>"
+                                        value="<?= (int)$itemId ?>"
+                                        <?= in_array($itemId, (array)$optionValue) ? 'checked' : '' ?>
+                                        <?= !$option['multiple'] && $required ? 'required' : '' ?>>
+                                    <span><?= $escaper->escapeHtml($label) ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </fieldset>
+                    <?php else: ?>
+                        <div class="kk-alert-field">
+                            <label for="kk-alert-option-<?= (int)$id ?>"><?= $escaper->escapeHtml($caption) ?></label>
+                            <?php if ($type === 'drop_down'): ?>
+                                <select id="kk-alert-option-<?= (int)$id ?>"
+                                        name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                                    <?= $required ? 'required' : '' ?>>
+                                    <option value="">
+                                        <?= $escaper->escapeHtml($required ? __('Select an option') : __('None')) ?>
+                                    </option>
+                                    <?php foreach ($option['items'] as $itemId => $label): ?>
+                                        <option value="<?= (int)$itemId ?>"
+                                            <?= (string)$itemId === $value($optionValue) ? 'selected' : '' ?>>
+                                            <?= $escaper->escapeHtml($label) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            <?php elseif ($type === 'area'): ?>
+                                <textarea id="kk-alert-option-<?= (int)$id ?>"
+                                          name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                                          maxlength="<?= (int)$option['max_length'] ?>" rows="3" autocomplete="off"
+                                    <?= $required ? 'required' : '' ?>><?= $escaper->escapeHtml(
+                                        $value($optionValue)
+                                    ) ?></textarea>
+                            <?php else: ?>
+                                <?php $htmlType = match ($type) {
+                                    'date_time' => 'datetime-local',
+                                    'date', 'time' => $type,
+                                    default => 'text',
+                                }; ?>
+                                <input id="kk-alert-option-<?= (int)$id ?>"
+                                       name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                                       type="<?= $escaper->escapeHtmlAttr($htmlType) ?>"
+                                       value="<?= $escaper->escapeHtmlAttr($value($optionValue)) ?>" autocomplete="off"
+                                    <?= $type === 'field' ? 'maxlength="' . (int)$option['max_length'] . '"' : '' ?>
+                                    <?= $required ? 'required' : '' ?>>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                <button type="submit" class="kk-alert-button">
+                    <?= $escaper->escapeHtml(__('Review selection')) ?>
+                </button>
+            </form>
+        <?php endif; ?>
+    <?php else: ?>
+        <div class="kk-alert-summary">
+            <strong>
+                <?= $escaper->escapeHtml(
+                    $offer->salable ? __('Available to purchase') : __('Waiting for stock or availability')
+                ) ?>
+            </strong>
+            <?php if ($data['price']): ?>
+                <span><?= $escaper->escapeHtml(__('Catalog subtotal: %1', $offer->formattedPrice())) ?></span>
+            <?php endif; ?>
+        </div>
+        <p><?= $escaper->escapeHtml($offer->label) ?></p>
+        <?php if (array_sum($offer->quantities) === 1.0): ?>
+            <p><?= $escaper->escapeHtml(__('Quantity: %1', 1)) ?></p>
+        <?php endif; ?>
+        <form action="<?= $escaper->escapeUrl($indexUrl) ?>" method="post">
+            <?= $block->getBlockHtml('formkey') ?>
+            <input type="hidden" name="selection" value="<?= $escaper->escapeHtmlAttr($data['selection']) ?>">
+            <button type="submit" class="kk-alert-link-button" name="edit" value="1">
+                <?= $escaper->escapeHtml(__('Edit selection')) ?>
+            </button>
+        </form>
+        <?php if ($data['stock'] || $data['price']): ?>
+            <?php $saveUrl = $block->getUrl('productalerts/alert/save', ['_nosid' => true]); ?>
+            <form action="<?= $escaper->escapeUrl($saveUrl) ?>" method="post">
+                <?= $block->getBlockHtml('formkey') ?>
+                <input type="hidden" name="id" value="<?= (int)$data['id'] ?>">
+                <input type="hidden" name="review" value="<?= $escaper->escapeHtmlAttr($offer->review()) ?>">
+                <input type="hidden" name="selection" value="<?= $escaper->escapeHtmlAttr($data['selection']) ?>">
+                <fieldset>
+                    <legend><?= $escaper->escapeHtml(__('Email me when')) ?></legend>
+                    <?php if ($data['stock']): ?>
+                        <label class="kk-alert-row">
+                            <input type="radio" name="kind" value="stock" required checked>
+                            <?= $escaper->escapeHtml(__('This selection is back in stock')) ?>
+                        </label>
+                    <?php endif; ?>
+                    <?php if ($data['price']): ?>
+                        <label class="kk-alert-row">
+                            <input type="radio" name="kind" value="drop" required
+                                <?= $data['stock'] ? '' : 'checked' ?>>
+                            <?= $escaper->escapeHtml(__('The subtotal drops by any amount')) ?>
+                        </label>
+                        <div class="kk-alert-limit">
+                            <?php $targetLabel = __('Target subtotal in %1', $offer->currency); ?>
+                            <label class="kk-alert-row">
+                                <input type="radio" name="kind" value="target" required>
+                                <?= $escaper->escapeHtml(__('The subtotal falls to or below (%1)', $offer->currency)) ?>
+                            </label>
+                            <input type="number" name="target" min="0" step="0.0001" inputmode="decimal"
+                                   aria-label="<?= $escaper->escapeHtmlAttr($targetLabel) ?>">
+                        </div>
+                        <div class="kk-alert-limit">
+                            <label class="kk-alert-row">
+                                <input type="radio" name="kind" value="percent" required>
+                                <?= $escaper->escapeHtml(__('The subtotal drops by at least (%)')) ?>
+                            </label>
+                            <input type="number" name="percent" min="0.0001" max="100" step="0.0001"
+                                   inputmode="decimal"
+                                   aria-label="<?= $escaper->escapeHtmlAttr(__('Minimum percentage drop')) ?>">
+                        </div>
+                        <p>
+                            <?= $escaper->escapeHtml($taxBasis) ?>
+                            <?= $escaper->escapeHtml($priceExclusions) ?>
+                        </p>
+                        <small>
+                            <?= $escaper->escapeHtml(
+                                __('Enter a number only if you choose a target subtotal or minimum percentage.')
+                            ) ?>
+                        </small>
+                    <?php endif; ?>
+                </fieldset>
+                <?php if ($data['account']): ?>
+                    <p><?= $escaper->escapeHtml(__('We will email the address on your account.')) ?></p>
+                <?php else: ?>
+                    <div class="kk-alert-field">
+                        <label for="kk-alert-email"><?= $escaper->escapeHtml(__('Email address')) ?></label>
+                        <input id="kk-alert-email" type="email" name="email"
+                               autocomplete="email" maxlength="254" required>
+                    </div>
+                <?php endif; ?>
+                <label class="kk-alert-row">
+                    <input type="checkbox" name="consent" value="1" required>
+                    <span>
+                        <?= $escaper->escapeHtml(__('Send me a confirmation and one alert for this selection.')) ?>
+                        <?= $escaper->escapeHtml(__('I can cancel by email link. The alert expires after 90 days.')) ?>
+                    </span>
+                </label>
+                <label class="kk-alert-row">
+                    <input type="checkbox" name="remind" value="1">
+                    <span><?= $escaper->escapeHtml(__('Send me one reminder before this alert expires.')) ?></span>
+                </label>
+                <?php if ($data['tracking']): ?>
+                    <?php $trackingLabel = __(
+                        'Allow this store to record my alert link click and match it to a purchase within seven days.'
+                    ); ?>
+                    <label class="kk-alert-row">
+                        <input type="checkbox" name="tracking" value="1">
+                        <span><?= $escaper->escapeHtml($trackingLabel) ?></span>
+                    </label>
+                <?php endif; ?>
+                <button type="submit" class="kk-alert-button">
+                    <?= $escaper->escapeHtml(__('Send confirmation email')) ?>
+                </button>
+            </form>
+        <?php else: ?>
+            <p><?= $escaper->escapeHtml(__('There are no alerts available for this selection right now.')) ?></p>
+        <?php endif; ?>
+    <?php endif; ?>
+    <p><a href="<?= $escaper->escapeUrl($data['url']) ?>"><?= $escaper->escapeHtml(__('Back to product')) ?></a></p>
+</section>

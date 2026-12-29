@@ -1,0 +1,127 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$controls = $block->getData('controls');
+$alert = $controls['alert'];
+$kinds = [
+    'stock' => __('Back in stock'),
+    'drop' => __('Any price drop'),
+    'target' => __('At or below a target price'),
+    'percent' => __('At or above a discount percentage'),
+];
+$fields = static function () use ($controls, $alert, $escaper): void {
+    ?>
+    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($controls['form_key']) ?>">
+    <input type="hidden" name="revision" value="<?= $escaper->escapeHtmlAttr($alert['revision']) ?>">
+    <?php if (isset($controls['token'])): ?>
+        <input type="hidden" name="action" value="manage">
+        <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($controls['token']) ?>">
+    <?php else: ?>
+        <input type="hidden" name="id" value="<?= $escaper->escapeHtmlAttr($alert['id']) ?>">
+    <?php endif; ?>
+    <?php
+};
+$expires = str_replace(['T', 'Z'], [' ', ' UTC'], $alert['expires_at']);
+$prefix = 'kk-alert-' . $alert['id'];
+$thresholdHint = __(
+    'Enter a target in %1 or a percentage from 0.0001 to 100. Leave blank for other conditions.',
+    $alert['currency']
+);
+?>
+<p><?= $escaper->escapeHtml($alert['condition']) ?></p>
+<p><?= $escaper->escapeHtml($alert['status_label']) ?>.
+    <?= $escaper->escapeHtml(__('Expires')) ?>
+    <time datetime="<?= $escaper->escapeHtmlAttr($alert['expires_at']) ?>"><?= $escaper->escapeHtml($expires) ?></time>
+</p>
+
+<?php if ($alert['status'] !== 'sending'): ?>
+    <form method="post" action="<?= $escaper->escapeUrl($controls['post_url']) ?>">
+        <?php $fields(); ?>
+        <?php if ($alert['status'] === 'active'): ?>
+            <button type="submit" name="operation" value="pause" class="action secondary">
+                <?= $escaper->escapeHtml(__('Pause alert')) ?>
+            </button>
+        <?php elseif ($alert['status'] === 'paused'): ?>
+            <button type="submit" name="operation" value="resume" class="action secondary">
+                <?= $escaper->escapeHtml(__('Resume alert')) ?>
+            </button>
+        <?php endif; ?>
+        <button type="submit" name="operation" value="cancel" class="action secondary">
+            <?= $escaper->escapeHtml(__('Remove alert')) ?>
+        </button>
+    </form>
+    <?php if ($alert['status'] === 'pending'): ?>
+        <p><?= $escaper->escapeHtml(__('Open the confirmation link in your email to activate this alert.')) ?></p>
+    <?php endif; ?>
+
+    <form method="post" action="<?= $escaper->escapeUrl($controls['post_url']) ?>">
+        <?php $fields(); ?>
+        <input type="hidden" name="operation" value="reminder">
+        <fieldset>
+            <legend><?= $escaper->escapeHtml(__('Expiry reminder')) ?></legend>
+            <label class="kk-alert-row">
+                <input type="radio" name="remind" value="0" <?= $alert['remind'] ? '' : 'checked' ?>>
+                <?= $escaper->escapeHtml(__('No reminder')) ?>
+            </label>
+            <label class="kk-alert-row">
+                <input type="radio" name="remind" value="1" <?= $alert['remind'] ? 'checked' : '' ?>>
+                <?= $escaper->escapeHtml(__('Email me once before this alert expires')) ?>
+            </label>
+            <button type="submit" class="action secondary">
+                <?= $escaper->escapeHtml(__('Save reminder preference')) ?>
+            </button>
+        </fieldset>
+    </form>
+
+    <?php if ($alert['edit_review'] !== null): ?>
+        <details>
+            <summary><?= $escaper->escapeHtml(__('Change alert condition')) ?></summary>
+            <form method="post" action="<?= $escaper->escapeUrl($controls['post_url']) ?>">
+                <?php $fields(); ?>
+                <input type="hidden" name="operation" value="edit">
+                <input type="hidden" name="review" value="<?= $escaper->escapeHtmlAttr($alert['edit_review']) ?>">
+                <?php if ($alert['comparison_price'] !== null): ?>
+                    <p>
+                        <?= $escaper->escapeHtml(
+                            __('Current comparison price is %1 %2.', $alert['currency'], $alert['comparison_price'])
+                        ) ?>
+                    </p>
+                <?php endif; ?>
+                <p>
+                    <label for="<?= $escaper->escapeHtmlAttr($prefix . '-kind') ?>">
+                        <?= $escaper->escapeHtml(__('Condition')) ?>
+                    </label>
+                    <select name="kind" id="<?= $escaper->escapeHtmlAttr($prefix . '-kind') ?>" required>
+                        <option value=""><?= $escaper->escapeHtml(__('Choose a condition')) ?></option>
+                        <?php foreach ($alert['edit_kinds'] as $kind): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($kind) ?>">
+                                <?= $escaper->escapeHtml($kinds[$kind]) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+                <?php if ($alert['comparison_price'] !== null): ?>
+                    <p>
+                        <label for="<?= $escaper->escapeHtmlAttr($prefix . '-threshold') ?>">
+                            <?= $escaper->escapeHtml(__('Target price or discount percentage')) ?>
+                        </label>
+                        <input name="threshold" type="number" min="0" step="0.0001"
+                               id="<?= $escaper->escapeHtmlAttr($prefix . '-threshold') ?>"
+                               aria-describedby="<?= $escaper->escapeHtmlAttr($prefix . '-threshold-hint') ?>">
+                        <small id="<?= $escaper->escapeHtmlAttr($prefix . '-threshold-hint') ?>">
+                            <?= $escaper->escapeHtml($thresholdHint) ?>
+                        </small>
+                    </p>
+                <?php endif; ?>
+                <p>
+                    <?= $escaper->escapeHtml(__(
+                        'Save to receive a confirmation email. The updated condition becomes active after you confirm.'
+                    )) ?>
+                </p>
+                <button type="submit" class="kk-alert-button">
+                    <?= $escaper->escapeHtml(__('Send confirmation email')) ?>
+                </button>
+            </form>
+        </details>
+    <?php endif; ?>
+<?php endif; ?>

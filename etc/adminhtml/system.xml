@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="kramkit" translate="label" sortOrder="510"><label>KramKit</label></tab>
+        <section id="kramkit_alerts" translate="label" sortOrder="150" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Back in Stock &amp; Price Alerts</label>
+            <tab>kramkit</tab>
+            <resource>KramKit_ProductAlerts::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Product alerts</label>
+                <field id="enabled" type="select" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable product alerts</label>
+                    <comment>Show a link on product pages and send confirmed alerts by email. Disabling pauses checks. Existing links still allow cancellation.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="stock" type="select" translate="label comment" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Back in stock</label>
+                    <comment>Allow requests for unavailable selections. Make out-of-stock products visible so shoppers can reach their pages.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="price" type="select" translate="label comment" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Price drops</label>
+                    <comment>Watch any drop, a target price or a percentage in the website base currency.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="tracking" type="select" translate="label comment" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allow optional order attribution</label>
+                    <comment>Shoppers can opt in to tracking the alert click and one matching order within seven days.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="identity" type="select" translate="label comment" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Email sender</label>
+                    <comment>Use a configured store contact.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                </field>
+                <field id="confirmation" type="select" translate="label comment" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Confirmation template</label>
+                    <comment>Choose a storefront email template. Retain the management links.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                </field>
+                <field id="notification" type="select" translate="label comment" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Notification template</label>
+                    <comment>Choose a storefront email template. Retain the management links.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                </field>
+                <field id="reminder" type="select" translate="label comment" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Expiry reminder template</label>
+                    <comment>Choose a storefront email template. Retain the management links.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                </field>
+            </group>
+            <group id="delivery" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="0">
+                <label>Availability and delivery limits</label>
+                <field id="physical" type="select" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Wait for positive stock</label>
+                    <comment>When disabled, backorderable selections may qualify even without positive stock.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="buffer" type="text" translate="label comment" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Safety buffer per SKU</label>
+                    <comment>Keep this many salable units out of the invitation budget.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-1000000</validate>
+                </field>
+                <field id="ratio" type="text" translate="label comment" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Recipients per available unit</label>
+                    <comment>Each invitation uses its selected quantities against the shared SKU budget.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-100</validate>
+                </field>
+                <field id="wave" type="text" translate="label comment" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Maximum invitations per five minutes</label>
+                    <comment>Applies across all store views on this website.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-10000</validate>
+                </field>
+                <field id="hold" type="text" translate="label comment" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>SKU budget reset interval in minutes</label>
+                    <comment>An invitation uses capacity until the interval from the first invitation ends. No inventory is reserved.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-5-10080</validate>
+                </field>
+                <field id="daily" type="text" translate="label comment" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Maximum notifications per recipient per UTC day</label>
+                    <comment>Applies across all store views on this website.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-100</validate>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

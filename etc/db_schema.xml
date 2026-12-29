@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_product_alert" resource="default" engine="innodb" comment="Confirmed and Pending Product Alerts">
+        <column xsi:type="bigint" name="alert_id" unsigned="true" nullable="false" identity="true" comment="Alert ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store ID"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true" comment="Customer ID"/>
+        <column xsi:type="int" name="group_id" unsigned="true" nullable="false" comment="Customer Group ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Parent Product ID"/>
+        <column xsi:type="text" name="selection" nullable="false" comment="Validated Selection IDs"/>
+        <column xsi:type="varchar" name="selection_key" length="64" nullable="false" comment="Selection Identity"/>
+        <column xsi:type="text" name="recipient" nullable="true" comment="Encrypted Destination"/>
+        <column xsi:type="varchar" name="kind" length="16" nullable="false" comment="Alert Condition"/>
+        <column xsi:type="decimal" name="baseline" precision="20" scale="4" unsigned="true" nullable="false" comment="Initial Catalog Price"/>
+        <column xsi:type="decimal" name="threshold" precision="20" scale="4" unsigned="true" nullable="true" comment="Price or Percentage Threshold"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="false" comment="Website Base Currency"/>
+        <column xsi:type="varchar" name="request_key" length="64" nullable="true" comment="Active Request Identity"/>
+        <column xsi:type="varchar" name="confirm_hash" length="64" nullable="true" comment="Confirmation Digest"/>
+        <column xsi:type="varchar" name="cancel_hash" length="64" nullable="true" comment="Cancellation Digest"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="Processing State"/>
+        <column xsi:type="varchar" name="reason" length="32" nullable="true" comment="Latest Decision"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Requested At UTC"/>
+        <column xsi:type="datetime" name="confirmed_at" nullable="true" comment="Confirmed At UTC"/>
+        <column xsi:type="datetime" name="expires_at" nullable="false" comment="Expires At UTC"/>
+        <column xsi:type="datetime" name="check_at" nullable="true" comment="Next Check UTC"/>
+        <column xsi:type="int" name="revision" nullable="false" unsigned="true" default="0" comment="Revision"/>
+        <column xsi:type="smallint" name="remind" nullable="false" unsigned="true" default="0" comment="Remind"/>
+        <column xsi:type="datetime" name="reminded_at" nullable="true" comment="Reminded At"/>
+        <column xsi:type="datetime" name="last_checked_at" nullable="true" comment="Last Checked At"/>
+        <column xsi:type="smallint" name="tracking" nullable="false" unsigned="true" default="0" comment="Tracking"/>
+        <column xsi:type="smallint" name="attempts" nullable="false" unsigned="true" default="0" comment="Attempts"/>
+        <column xsi:type="datetime" name="first_due_at" nullable="true" comment="First Due At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="alert_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_PA_STORE_ID_STORE_STORE_ID" table="kramkit_product_alert" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_PA_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID" table="kramkit_product_alert" column="customer_id" referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_PA_REQUEST_KEY"><column name="request_key"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_PA_CONFIRM_HASH"><column name="confirm_hash"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_PA_CANCEL_HASH"><column name="cancel_hash"/></constraint>
+        <index referenceId="KRAMKIT_PA_DUE"><column name="status"/><column name="check_at"/><column name="alert_id"/></index>
+        <index referenceId="KRAMKIT_PA_EXPIRY"><column name="expires_at"/></index>
+        <index referenceId="KRAMKIT_PA_DEMAND"><column name="store_id"/><column name="product_id"/><column name="kind"/></index>
+        <index referenceId="KK_PA_ACTIVE_STATUS_CHECK_AT_CONFIRMED_AT_ALERT_ID"><column name="status"/><column name="check_at"/><column name="confirmed_at"/><column name="alert_id"/></index>
+        <index referenceId="KK_PA_ACCOUNT_CUSTOMER_ID_STORE_ID_STATUS"><column name="customer_id"/><column name="store_id"/><column name="status"/></index>
+        <index referenceId="KK_PA_REMINDER_REMIND_REMINDED_AT_EXPIRES_AT"><column name="remind"/><column name="reminded_at"/><column name="expires_at"/></index>
+    </table>
+    <table name="kramkit_product_alert_limit" resource="default" engine="innodb" comment="Temporary Product Alert Request Counters">
+        <column xsi:type="varchar" name="bucket" length="64" nullable="false" comment="Opaque Window Identity"/>
+        <column xsi:type="int" name="attempts" unsigned="true" nullable="false" comment="Attempts"/>
+        <column xsi:type="datetime" name="expires_at" nullable="false" comment="Expires At UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="bucket"/></constraint>
+        <index referenceId="KRAMKIT_PA_LIMIT_EXPIRY"><column name="expires_at"/></index>
+    </table>
+
+    <table name="kramkit_product_alert_sku" resource="default" engine="innodb" comment="Product Alert Sku">
+        <column xsi:type="bigint" name="alert_id" nullable="false" unsigned="true" comment="Alert Id"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="64" comment="Sku"/>
+        <column xsi:type="decimal" name="qty" nullable="false" precision="20" scale="4" comment="Qty"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="alert_id"/><column name="sku"/></constraint>
+        <index referenceId="KK_PA_SKU_SKU_ALERT_ID"><column name="sku"/><column name="alert_id"/></index>
+        <constraint xsi:type="foreign" referenceId="KK_PA_SKU_ALERT_ID" table="kramkit_product_alert_sku" column="alert_id" referenceTable="kramkit_product_alert" referenceColumn="alert_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_product_alert_delivery" resource="default" engine="innodb" comment="Product Alert Delivery">
+        <column xsi:type="bigint" name="alert_id" nullable="false" unsigned="true" comment="Alert Id"/>
+        <column xsi:type="smallint" name="store_id" nullable="false" unsigned="true" comment="Store Id"/>
+        <column xsi:type="int" name="product_id" nullable="false" unsigned="true" comment="Product Id"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="16" comment="Status"/>
+        <column xsi:type="varchar" name="reason" nullable="true" length="32" comment="Reason"/>
+        <column xsi:type="smallint" name="attempts" nullable="false" unsigned="true" default="0" comment="Attempts"/>
+        <column xsi:type="varchar" name="intent" nullable="false" length="64" comment="Intent"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Created At"/>
+        <column xsi:type="datetime" name="updated_at" nullable="false" comment="Updated At"/>
+        <column xsi:type="datetime" name="clicked_at" nullable="true" comment="Clicked At"/>
+        <column xsi:type="varchar" name="click_hash" nullable="true" length="64" comment="Click Hash"/>
+        <column xsi:type="text" name="match_request" nullable="true" comment="Attribution Selection"/>
+        <column xsi:type="varchar" name="recipient_key" nullable="true" length="64" comment="Recipient Key"/>
+        <column xsi:type="int" name="order_id" nullable="true" unsigned="true" comment="Order Id"/>
+        <column xsi:type="varchar" name="order_state" nullable="true" length="32" comment="Order State"/>
+        <column xsi:type="datetime" name="attributed_at" nullable="true" comment="Attributed At"/>
+        <column xsi:type="decimal" name="attributed_amount" nullable="true" precision="20" scale="4" comment="Attributed Amount"/>
+        <column xsi:type="varchar" name="currency" nullable="false" length="3" comment="Currency"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="alert_id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KK_PA_DELIVERY_ORDER_ID"><column name="order_id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KK_PA_DELIVERY_CLICK_HASH"><column name="click_hash"/></constraint>
+        <index referenceId="KK_PA_DELIVERY_STATUS_UPDATED_AT"><column name="status"/><column name="updated_at"/></index>
+        <index referenceId="KK_PA_DELIVERY_STORE_ID_CREATED_AT"><column name="store_id"/><column name="created_at"/></index>
+        <index referenceId="KK_PA_DELIVERY_MATCH"><column name="store_id"/><column name="recipient_key"/><column name="clicked_at"/></index>
+        <index referenceId="KK_PA_DELIVERY_CREATED_AT"><column name="created_at"/></index>
+    </table>
+    <table name="kramkit_product_alert_budget" resource="default" engine="innodb" comment="Product Alert Budget">
+        <column xsi:type="varchar" name="bucket" nullable="false" length="64" comment="Bucket"/>
+        <column xsi:type="decimal" name="used" nullable="false" precision="20" scale="4" default="0" comment="Used"/>
+        <column xsi:type="datetime" name="expires_at" nullable="false" comment="Expires At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="bucket"/></constraint>
+        <index referenceId="KK_PA_BUDGET_EXPIRES_AT"><column name="expires_at"/></index>
+    </table>
+    <table name="kramkit_product_alert_change" resource="default" engine="innodb" comment="Product Alert Change">
+        <column xsi:type="varchar" name="sku" nullable="false" length="64" comment="Sku"/>
+        <column xsi:type="datetime" name="changed_at" nullable="false" comment="Changed At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="sku"/></constraint>
+        <index referenceId="KK_PA_CHANGE_CHANGED_AT"><column name="changed_at"/></index>
+    </table>
+</schema>
