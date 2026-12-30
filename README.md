@@ -1,6 +1,8 @@
 # Back in Stock & Price Alerts
 
-**KramKit_ProductAlerts · 1.0.1 · Magento Open Source**
+**Release candidate 1.0.1-rc.1.** Evaluate on an isolated Magento store and verify a supported platform dependency lock with security checks enabled.
+
+**KramKit_ProductAlerts · 1.0.1-rc.1 · Magento Open Source**
 
 A shopper can follow a size, a set of downloads or an entire kit by email. A request must be confirmed within 24 hours. It stays active for up to 90 days and ends after one matching notification. A price drop waits for the selected items to be available. The module never reserves stock or subscribes the shopper to a newsletter.
 
