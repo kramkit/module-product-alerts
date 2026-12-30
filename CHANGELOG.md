@@ -1,7 +1,8 @@
 # Release notes
 
-## 1.0.1
+## 1.0.1-rc.1 · 2026-12-30
 
+- Public release candidate for evaluation in an isolated Magento store. Review the platform dependency advisories with security checks enabled before installation.
 - Simplify the configurable variant lookup while retaining the same alert identity and purchase attributes.
 - Validate the review and subscription forms without throwing and catching the same exception within one method.
 - Use instance methods for selection parsing, access scope validation and Admin report filters. Add regression tests for invalid forms and guest and account identities.
