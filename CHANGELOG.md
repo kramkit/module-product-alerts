@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.0.1 · 2026-12-30
+
+- Publish the reviewed 1.0.1 release candidate as a stable Composer package. The configurable variant lookup and form validation preserve subscription identities, settings and public GraphQL fields.
+- Verify the package on patched Magento Open Source 2.4.8-p5 with the Adobe-maintained JWT provider. Existing installations should recompile dependency injection when upgrading.
+
 ## 1.0.1-rc.1 · 2026-12-30
 
 - Public release candidate for evaluation in an isolated Magento store. Review the platform dependency advisories with security checks enabled before installation.

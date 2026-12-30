@@ -1,16 +1,16 @@
 # Back in Stock & Price Alerts
 
-**Release candidate 1.0.1-rc.1.** Evaluate on an isolated Magento store and verify a supported platform dependency lock with security checks enabled.
+**Release 1.0.1.** Verified on isolated Magento Open Source 2.4.8-p5 with PHP 8.4.29, the Adobe JWT provider `magento/magento-jwt-framework:2.0.3`, and the applicable Adobe security patches. Audit your own platform dependency lock before installing.
 
-**KramKit_ProductAlerts · 1.0.1-rc.1 · Magento Open Source**
+**KramKit_ProductAlerts · 1.0.1 · Magento Open Source**
 
 A shopper can follow a size, a set of downloads or an entire kit by email. A request must be confirmed within 24 hours. It stays active for up to 90 days and ends after one matching notification. A price drop waits for the selected items to be available. The module never reserves stock or subscribes the shopper to a newsletter.
 
-This local build targets Magento Open Source with Magento Inventory Management. The integration environment used Magento 2.4.9, PHP 8.5.3 and MySQL 8.4.8. Use a Magento-supported PHP version with BCMath. See the [manifest](composer.json) for dependencies and the [verification guide](docs/Verification.md) for deployment checks. Magento Open Source needs no Adobe Commerce license or Gift Card module.
+This release targets Magento Open Source with Magento Inventory Management. The qualified Composer installation used Magento 2.4.8-p5, PHP 8.4.29, MariaDB 11.8 and OpenSearch 3.10. Use a Magento-supported PHP version with BCMath. See the [manifest](composer.json) for dependencies and the [verification guide](docs/Verification.md) for deployment checks. Magento Open Source needs no Adobe Commerce license or Gift Card module.
 
 ## Install and enable
 
-1. Start on a test storefront with an isolated mail sink. Extract the archive under `app/code/KramKit/ProductAlerts`. The folder should contain `registration.php`, `composer.json` and `etc/module.xml`.
+1. Start on a test storefront with an isolated mail sink. Install the package from the Magento root with `composer require kramkit/module-product-alerts:1.0.1`. For archive installation, the module root is `app/code/KramKit/ProductAlerts`.
 2. From the Magento root, run the following commands as the filesystem owner. Adjust static content deployment for the installed themes and locales.
 
 ```sh
