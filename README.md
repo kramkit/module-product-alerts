@@ -1,5 +1,7 @@
 # Back in Stock & Price Alerts
 
+> [Guided demo](https://kramkit.com/extensions/product-alerts/#demo) · [Screenshots](https://kramkit.com/extensions/product-alerts/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/product-alerts/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=product-alerts)
+
 **Release 1.0.1.** Verified on isolated Magento Open Source 2.4.8-p5 with PHP 8.4.29, the Adobe JWT provider `magento/magento-jwt-framework:2.0.3`, and the applicable Adobe security patches. Audit your own platform dependency lock before installing.
 
 **KramKit_ProductAlerts · 1.0.1 · Magento Open Source**
