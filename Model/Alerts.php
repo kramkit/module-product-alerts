@@ -99,12 +99,17 @@ class Alerts
      */
     public function index(int $id, array $quantities): void
     {
-        $table = $this->resource->getTableName('kramkit_product_alert_sku');
-        foreach ($quantities as $sku => $quantity) {
-            $this->db()->insertOnDuplicate($table, [
-                'alert_id' => $id, 'sku' => (string)$sku, 'qty' => $quantity,
-            ], ['qty']);
+        if (!$quantities) {
+            return;
         }
+        $table = $this->resource->getTableName('kramkit_product_alert_sku');
+        $rows = [];
+        foreach ($quantities as $sku => $quantity) {
+            $rows[] = [
+                'alert_id' => $id, 'sku' => (string)$sku, 'qty' => $quantity,
+            ];
+        }
+        $this->db()->insertOnDuplicate($table, $rows, ['qty']);
     }
 
     /**

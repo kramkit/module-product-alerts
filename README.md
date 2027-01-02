@@ -2,6 +2,12 @@
 
 > [Guided demo](https://kramkit.com/extensions/product-alerts/#demo) · [Screenshots](https://kramkit.com/extensions/product-alerts/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/product-alerts/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=product-alerts)
 
+## 1.0.2-rc.1 · Staging release
+
+The stock alert index writes the quantities from each batch together and skips empty updates.
+
+Test on a staging copy before production use. Use the normal Magento deployment process and clean the affected caches.
+
 **Release 1.0.1.** Verified on isolated Magento Open Source 2.4.8-p5 with PHP 8.4.29, the Adobe JWT provider `magento/magento-jwt-framework:2.0.3`, and the applicable Adobe security patches. Audit your own platform dependency lock before installing.
 
 **KramKit_ProductAlerts · 1.0.1 · Magento Open Source**
@@ -12,7 +18,7 @@ This release targets Magento Open Source with Magento Inventory Management. The 
 
 ## Install and enable
 
-1. Start on a test storefront with an isolated mail sink. Install the package from the Magento root with `composer require kramkit/module-product-alerts:1.0.1`. For archive installation, the module root is `app/code/KramKit/ProductAlerts`.
+1. Start on a test storefront with an isolated mail sink. Install the package from the Magento root with `composer require kramkit/module-product-alerts:1.0.2-rc.1`. For archive installation, the module root is `app/code/KramKit/ProductAlerts`.
 2. From the Magento root, run the following commands as the filesystem owner. Adjust static content deployment for the installed themes and locales.
 
 ```sh

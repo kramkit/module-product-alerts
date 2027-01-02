@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.0.2-rc.1
+
+The stock alert index writes the quantities from each batch together and skips empty updates.
+
+Use the normal Magento deployment process and clean the affected caches. Verify this prerelease in staging.
+
 ## 1.0.1 · 2026-12-30
 
 - Publish the reviewed 1.0.1 release candidate as a stable Composer package. The configurable variant lookup and form validation preserve subscription identities, settings and public GraphQL fields.
